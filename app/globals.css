@@ -279,6 +279,7 @@ button {
 .main-area {
   width: calc(100% - 220px);
   margin-left: 220px;
+  min-width: 0;
   min-height: 100vh;
   transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
@@ -413,8 +414,10 @@ button {
 }
 
 .page-content {
+  width: 100%;
   padding: 28px 24px;
   max-width: 1150px;
+  min-width: 0;
 }
 
 /* HEADINGS */
@@ -1596,7 +1599,8 @@ button {
 }
 
 .login-card {
-  width: 390px;
+  width: 100%;
+  max-width: 390px;
   background: #fff;
   border: 1px solid #eee7e2;
   border-radius: 20px;
@@ -1690,9 +1694,6 @@ button {
     overflow-x: auto;
   }
 
-  .hampers-card-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* =========================================
@@ -2305,6 +2306,196 @@ button {
 
   .stat-value {
     font-size: 18px;
+  }
+}
+
+/* Keep shared page layouts inside the available viewport. */
+img {
+  max-width: 100%;
+}
+
+.page-title-row > div,
+.hampers-card,
+.content-card,
+.panel,
+.analytics-panel,
+.data-panel {
+  min-width: 0;
+}
+
+.page-title-row h1,
+.page-title-row p,
+.hampers-card-name,
+.hampers-card-store,
+.content-card h3,
+.content-card p {
+  overflow-wrap: anywhere;
+}
+
+.hampers-card-grid,
+.card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hampers-card-meta {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.hampers-card-actions > button {
+  flex: 1;
+  justify-content: center;
+}
+
+.activity-table {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-head,
+.activity-row {
+  min-width: 560px;
+}
+
+@media (max-width: 1024px) {
+  .page-content {
+    max-width: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .audit-table,
+  .audit-head,
+  .audit-row {
+    min-width: 780px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hampers-card-grid,
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hampers-card-grid {
+    gap: 14px;
+  }
+
+  .page-title-row {
+    align-items: stretch;
+  }
+
+  .page-title-row > .primary-button,
+  .page-title-row > button {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar > *,
+  .toolbar .search-box,
+  .toolbar .product-store-filter,
+  .toolbar .primary-button,
+  .toolbar .filter-button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .data-panel {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drawer-panel {
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+  }
+
+  .drawer-header {
+    padding: 16px;
+  }
+
+  .drawer-form {
+    padding: 16px;
+  }
+
+  .drawer-actions,
+  .confirm-actions {
+    flex-direction: column;
+  }
+
+  .drawer-actions > button,
+  .confirm-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hf-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100vh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    padding: 0 !important;
+    overflow-y: auto;
+  }
+
+  .hf-header {
+    padding: 18px 16px 14px;
+  }
+
+  .hf-form {
+    padding: 16px;
+  }
+
+  .hf-error {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .fake-chart {
+    gap: 12px;
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-content {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .data-pagination {
+    gap: 8px 10px;
+    padding: 12px;
+  }
+
+  .data-pagination-info {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+
+  .data-pagination-size {
+    min-width: 108px;
+  }
+
+  .data-pagination-goto {
+    gap: 6px;
+  }
+
+  .data-pagination-goto input {
+    width: 52px;
+  }
+
+  .login-page {
+    padding: 16px;
+  }
+
+  .login-card {
+    padding: 28px 22px;
   }
 }
 
