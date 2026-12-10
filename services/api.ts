@@ -44,8 +44,11 @@ export function setStoredUser(user: any) {
   localStorage.setItem('sanan_user', JSON.stringify(user));
 }
 
-// Universal fetch helper
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+// Universal fetch helper with centralized error handling
+async function request<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
   const token = getAuthToken();
   const headers = new Headers(options.headers || {});
 
@@ -53,28 +56,78 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  // If not FormData, set Content-Type JSON
-  if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json');
+  if (
+    typeof FormData === 'undefined' ||
+    !(options.body instanceof FormData)
+  ) {
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
 
-  const data = await response.json();
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error;
+    }
+
+    throw new Error(
+      'Tidak dapat terhubung ke server. Periksa koneksi internet atau coba beberapa saat lagi.'
+    );
+  }
+
+  const responseText = await response.text();
+
+  let data: any = {};
+
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = {
+        message: response.ok
+          ? 'Server memberikan respons dengan format yang tidak valid.'
+          : 'Server memberikan respons yang tidak dapat diproses.',
+      };
+    }
+  }
 
   if (!response.ok) {
-    const errorMsg = data.message || `Request gagal dengan status ${response.status}`;
-    const err: any = new Error(errorMsg);
-    err.errors = data.errors;
-    err.status = response.status;
-    throw err;
+    const error: any = new Error(
+      data.message ||
+        `Terjadi kesalahan pada server (HTTP ${response.status}).`
+    );
+
+    error.status = response.status;
+    error.errors = data.errors;
+
+    // Handle expired or invalid authentication token.
+    // Do not treat an incorrect login attempt as an expired session.
+    if (
+      response.status === 401 &&
+      token &&
+      endpoint !== '/auth/login' &&
+      typeof window !== 'undefined'
+    ) {
+      removeAuthToken();
+
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+
+    throw error;
   }
 
-  return data;
+  return data as T;
 }
+
 
 // API Services
 export const api = {

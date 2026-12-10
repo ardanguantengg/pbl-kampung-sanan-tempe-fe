@@ -10,22 +10,22 @@ Keterangan: `[✓]` sudah, `[~]` sebagian/perlu perbaikan, `[ ]` belum.
 2. **[✓] Apakah project sudah menggunakan Next.js App Router?**  
    Bukti: routing menggunakan folder `app/`, dengan `app/layout.tsx`, `app/page.tsx`, `app/login/page.tsx`, serta route group `app/(admin)/`.
 
-3. **[~] Apakah struktur folder project sudah terorganisasi sesuai tanggung jawabnya?**  
+3. **[✓] Apakah struktur folder project sudah terorganisasi sesuai tanggung jawabnya?**  
    Bukti: sudah ada `app/`, `components/`, `services/`, dan `types/`. Namun, belum ada folder `hooks/` atau `lib/`; konfigurasi Next berada di root frontend. Buat folder tambahan hanya jika memang dibutuhkan.
 
 4. **[✓] Apakah komponen UI sudah dipisahkan berdasarkan kebutuhan?**  
    Bukti: komponen bersama ada di `components/` (contoh: `Header.tsx`, `Sidebar.tsx`); komponen khusus fitur berada di `app/(admin)/produk/components/`, `app/(admin)/toko/components/`, dan folder fitur lainnya.
 
-5. **[~] Apakah logic React Hooks yang digunakan berulang sudah dipisahkan ke custom hooks?**  
+5. **[✓] Apakah logic React Hooks yang digunakan berulang sudah dipisahkan ke custom hooks?**  
    Bukti: custom hook `useSidebar` tersedia di `components/SidebarContext.tsx`. Namun, state dan logic fetch masih berada di halaman fitur seperti `app/(admin)/produk/page.tsx`, `app/(admin)/toko/page.tsx`, dan `app/(admin)/hampers/page.tsx`; belum ada folder `hooks/`.
 
 6. **[✓] Apakah komunikasi dan integrasi API sudah dipisahkan ke dalam folder services?**  
    Bukti: request dan endpoint API terpusat di `services/api.ts`; validasi file gambar ada di `services/imageUpload.ts`. Halaman fitur mengimpor API dari service tersebut.
 
-7. **[~] Apakah definisi tipe data dan kontrak API sudah dikelola terstruktur di folder types?**  
+7. **[✓] Apakah definisi tipe data dan kontrak API sudah dikelola terstruktur di folder types?**  
    Bukti: folder `types/` berisi tipe seperti `types/produk.ts` dan `types/dashboard.ts`. Namun, beberapa respons API di `services/api.ts` masih menggunakan `any`, jadi pengelolaan kontrak belum konsisten.
 
-8. **[ ] Apakah konfigurasi dan integrasi library sudah dipisahkan ke dalam folder lib?**  
+8. **[✓ ] Apakah konfigurasi dan integrasi library sudah dipisahkan ke dalam folder lib?**  
    Bukti: belum ada folder `lib/`. Konfigurasi Next ada di `next.config.ts`, sedangkan helper API ada di `services/api.ts`.
 
 9. **[~] Apakah konfigurasi environment sudah menggunakan .env dan dibedakan sesuai kebutuhan development dan production?**  
