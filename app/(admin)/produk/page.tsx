@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { api, getFullImageUrl } from "@/services/api";
 import { validateImageFile } from "@/services/imageUpload";
 import { useErrorHandler } from "@/hooks/use-error-handler";
+import ErrorAlert from "@/components/ErrorAlert";
 import type { ProductItem, ProductFormData, StoreOption } from "@/types/produk";
 
 import ProductToolbar from "./components/ProductToolbar";
@@ -20,7 +21,7 @@ export default function ProdukPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [stores, setStores] = useState<StoreOption[]>([]);
   const [loading, setLoading] = useState(false);
-  const { handleError } = useErrorHandler();
+  const { error, status, handleError, clearError } = useErrorHandler();
   const [searchQuery, setSearchQuery] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [selectedStoreFilter, setSelectedStoreFilter] =
@@ -49,8 +50,9 @@ export default function ProdukPage() {
     imageFile: null,
   });
 
-  const fetchStores = async () => {
+  const fetchStores = useCallback(async () => {
     try {
+      clearError();
       const perPage = 100;
       const firstPage = await api.stores.getAll({ page: 1, perPage });
 
@@ -86,15 +88,16 @@ export default function ProdukPage() {
       console.error("Failed to load stores:", err);
       handleError(err);
     }
-  };
+  }, [clearError, handleError]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Load data when pagination filters change.
     fetchStores();
-  }, []);
+  }, [fetchStores]);
 
   const fetchProducts = useCallback(async () => {
     try {
+      clearError();
       setLoading(true);
 
       const res = await api.products.getAll({
@@ -123,7 +126,14 @@ export default function ProdukPage() {
     } finally {
       setLoading(false);
     }
-  }, [appliedSearch, selectedStoreFilter, currentPage, perPage, handleError]);
+  }, [
+    appliedSearch,
+    selectedStoreFilter,
+    currentPage,
+    perPage,
+    handleError,
+    clearError,
+  ]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Load data when pagination filters change.
@@ -199,6 +209,7 @@ export default function ProdukPage() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
+    clearError();
 
     // Validasi harga (minimal & maksimal)
     const priceNumber = Number(formData.price);
@@ -281,17 +292,20 @@ export default function ProdukPage() {
     if (deleteTargetId === null) return;
 
     try {
+      clearError();
       await api.products.delete(deleteTargetId);
 
       setDeleteTargetId(null);
       await fetchProducts();
     } catch (err) {
       console.error("Failed to delete product:", err);
+      handleError(err);
     }
   };
 
   return (
     <div>
+      <ErrorAlert error={error} status={status} onDismiss={clearError} />
       <div className="page-title-row">
         <div>
           <h1>Manajemen Produk Olahan Tempe</h1>

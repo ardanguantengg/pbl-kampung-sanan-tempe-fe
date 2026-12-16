@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "@/services/api";
 import { useErrorHandler } from "@/hooks/use-error-handler";
+import ErrorAlert from "@/components/ErrorAlert";
 import AuditLogHeader from "./components/AuditLogHeader";
 import AuditLogTable from "./components/AuditLogTable";
 import AuditLogPagination from "./components/AuditLogPagination";
@@ -14,13 +15,11 @@ export default function AuditLogPage() {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const { handleError } = useErrorHandler();
-  useEffect(() => {
-    fetchLogs(page);
-  }, [page]);
+  const { error, status, handleError, clearError } = useErrorHandler();
 
-  const fetchLogs = async (currentPage: number) => {
+  const fetchLogs = useCallback(async (currentPage: number) => {
     try {
+      clearError();
       setLoading(true);
 
       const res = await api.activity.getAll(currentPage, 15);
@@ -38,10 +37,16 @@ export default function AuditLogPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [clearError, handleError]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Load logs when the page changes.
+    fetchLogs(page);
+  }, [page, fetchLogs]);
 
   return (
     <div>
+      <ErrorAlert error={error} status={status} onDismiss={clearError} />
       <AuditLogHeader loading={loading} onRefresh={() => fetchLogs(page)} />
 
       <div className="data-panel">

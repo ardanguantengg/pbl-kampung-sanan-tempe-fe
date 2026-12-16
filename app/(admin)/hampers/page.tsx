@@ -5,6 +5,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { api, getFullImageUrl } from "@/services/api";
 import { validateImageFile } from "@/services/imageUpload";
 import { useErrorHandler } from "@/hooks/use-error-handler";
+import ErrorAlert from "@/components/ErrorAlert";
 import HampersHeader from "./components/HampersHeader";
 import HampersSearch from "./components/HampersSearch";
 import HampersList from "./components/HampersList";
@@ -45,7 +46,7 @@ export default function HampersPage() {
     [],
   );
   const [availableStores, setAvailableStores] = useState<StoreOption[]>([]);
-  const { handleError } = useErrorHandler();
+  const { error, status, handleError, clearError } = useErrorHandler();
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [storeFilter, setStoreFilter] = useState("");
@@ -64,6 +65,7 @@ export default function HampersPage() {
 
   const fetchHampers = useCallback(async () => {
     try {
+      clearError();
       setLoading(true);
 
       const res = await api.hampers.getAll({
@@ -89,9 +91,10 @@ export default function HampersPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, storeFilter, currentPage, perPage, handleError]);
+  }, [searchQuery, storeFilter, currentPage, perPage, handleError, clearError]);
   const fetchProducts = useCallback(async () => {
     try {
+      clearError();
       const res = await api.products.getAll();
 
       if (res.success) {
@@ -101,10 +104,11 @@ export default function HampersPage() {
       console.error("Failed to load products:", err);
       handleError(err);
     }
-  }, []);
+  }, [clearError, handleError]);
 
   const fetchStores = useCallback(async () => {
     try {
+      clearError();
       const perPage = 100;
       const firstPage = await api.stores.getAll({ page: 1, perPage });
 
@@ -131,7 +135,7 @@ export default function HampersPage() {
       console.error("Failed to load products:", err);
       handleError(err);
     }
-  }, []);
+  }, [clearError, handleError]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Load data when pagination filters change.
@@ -196,6 +200,7 @@ export default function HampersPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
+    clearError();
 
     // Validasi harga (minimal & maksimal)
     const priceNumber = Number(formData.price);
@@ -282,7 +287,6 @@ export default function HampersPage() {
       await fetchHampers();
     } catch (err: unknown) {
       console.error("Error saving hamper:", err);
-      handleError(err);
 
       const message =
         err instanceof Error ? err.message : "Gagal menyimpan hampers";
@@ -325,6 +329,7 @@ export default function HampersPage() {
     if (deleteTargetId === null) return;
 
     try {
+      clearError();
       await api.hampers.delete(deleteTargetId);
       setDeleteTargetId(null);
       await fetchHampers();
@@ -342,6 +347,8 @@ export default function HampersPage() {
           setIsFormOpen(true);
         }}
       />
+
+      <ErrorAlert error={error} status={status} onDismiss={clearError} />
 
       <HampersSearch
         searchQuery={searchQuery}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/api";
 import { useErrorHandler } from "@/hooks/use-error-handler";
+import ErrorAlert from "@/components/ErrorAlert";
 
 import DashboardHeader from "./components/DashboardHeader";
 import DashboardStats from "./components/DashboardStats";
@@ -16,7 +17,7 @@ import type { DashboardStatsData } from "@/types/dashboard";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { error, handleError, clearError } = useErrorHandler();
+  const { error, status, handleError, clearError } = useErrorHandler();
 
   const [stats, setStats] = useState<DashboardStatsData>({
     totalStores: 0,
@@ -53,14 +54,7 @@ export default function DashboardPage() {
     <div>
       <DashboardHeader />
 
-      {error && (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg bg-red-50 p-4 text-red-700"
-        >
-          {error}
-        </div>
-      )}
+      <ErrorAlert error={error} status={status} onDismiss={clearError} />
 
       <DashboardStats stats={stats} loading={loading} />
       <AIInsightBanner />

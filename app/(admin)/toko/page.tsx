@@ -19,8 +19,7 @@ export default function TokoPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("Semua");
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const { handleError } = useErrorHandler();
+  const { error, handleError, clearError } = useErrorHandler();
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(100);
   const [totalData, setTotalData] = useState(0);
@@ -51,7 +50,7 @@ export default function TokoPage() {
   const fetchStores = useCallback(async () => {
     try {
       setLoading(true);
-      setLoadError(null);
+      clearError();
 
       const res = await api.stores.getAll({
         search: appliedSearch || undefined,
@@ -65,21 +64,17 @@ export default function TokoPage() {
         setTotalData(res.pagination.totalData);
         setTotalPages(res.pagination.totalPages);
       } else {
-        setLoadError("Data toko gagal dimuat. Silakan coba lagi.");
+        throw new Error("Data toko gagal dimuat. Silakan coba lagi.");
       }
     } catch (err) {
       console.error("Failed to load stores:", err);
       handleError(err);
-      setLoadError(
-        err instanceof Error
-          ? err.message
-          : "Data toko gagal dimuat. Silakan coba lagi.",
-      );
     } finally {
       setLoading(false);
     }
-  }, [appliedSearch, statusFilter, currentPage, perPage, handleError]);
+  }, [appliedSearch, statusFilter, currentPage, perPage, handleError, clearError]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Load data when filters change.
     fetchStores();
   }, [fetchStores]);
 
@@ -267,6 +262,7 @@ export default function TokoPage() {
       await fetchStores();
     } catch (err) {
       console.error("Failed to delete store:", err);
+      handleError(err);
     }
   };
 
@@ -317,7 +313,7 @@ export default function TokoPage() {
       <TokoTable
         stores={stores}
         loading={loading}
-        loadError={loadError}
+        loadError={error}
         onDetail={handleOpenDetail}
         onEdit={handleEdit}
         onDelete={setDeleteTargetId}
